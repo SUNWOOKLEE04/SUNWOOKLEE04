@@ -51,7 +51,7 @@ My CS background lets me speak the same language as engineers, and when it helps
 | Year | Project | Role | Key Result |
 | :---: | --- | :---: | --- |
 | **2026~** | SellerGuard | Solo planning & dev | Settlement & net-profit SaaS for online sellers, **open beta live** · pivoted from price monitoring |
-| **2026.10~** | Hybrid LLM Gateway | Solo architecture & build | Local personal AI system **running daily** · 25 vs 94 repeat explanations in synthetic eval · 9,300+ event replay |
+| **2026.10~** | Hybrid LLM Gateway | Solo architecture & build | Local personal AI system **running daily** · 25 vs 94 repeat explanations against a memoryless model (synthetic) · 9,300+ event replay |
 | **2026.10~** | Coding Textbooks · Academy Textbook Production | Planning, build & sales | Six textbooks **on sale on Kmong** · pivoted to a production service after academy feedback · [web sample](https://study-202611.netlify.app) live |
 | **2026.09~** | GDGoC | Member | Joined Google Developer Groups on Campus |
 | **2026.08** | Change Maker TR2 | Team member | **Grand Prize** in a 3-day SDG design-thinking team project · direct seafood trade idea |
@@ -130,7 +130,7 @@ flowchart LR
 - **Keep one exit door** · Data is classified into three tiers (`general` / `sensitive` / `local_only`), failing closed to the stricter tier when uncertain. External models receive only pseudonymized summaries, cutting identifying entities per brief from **3.5 → 0.17** in synthetic evaluation (with task success preserved).
 - **Change by measurement, not feel** · Every deploy runs a 3-pass automated regression evaluation and rolls back both code and config automatically if scores drop or an eval fails.
 
-**Validation** · Benchmarked against a memoryless single frontier model across 24 synthetic tasks. The first run ended **5W · 1D · 6L** (12 scored). After tracing and fixing a routing gap where coding tasks bypassed the work path, the re-run reached **12W · 1D · 4L** (17 scored, rubric avg 3.78 vs 3.06), with users repeating context **25 times vs 94**. The sample is small and LLM-graded, so I read it as a directional signal only.
+**Validation** · Benchmarked against a memoryless single frontier model across 24 synthetic tasks. The first run ended **5W · 1D · 6L** (12 scored). After tracing and fixing a routing gap where coding tasks bypassed the work path, the re-run reached **12W · 1D · 4L** (17 scored, rubric avg 3.78 vs 3.06), with users repeating context **25 times vs 94 for the baseline**. The sample is small and LLM-graded, so I read it as a directional signal only.
 
 **What I cut** · Benchmarked 744B MoE NVMe offloading on a single PC (RTX 4070 12GB · 48GB RAM) and measured **0.122 tok/s** (1–7% RAM expert hit rate). Dropped it and moved to resident 26B/35B MoE models instead.
 
