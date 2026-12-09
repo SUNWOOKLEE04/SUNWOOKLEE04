@@ -31,7 +31,7 @@
 
 문제를 정의하고, 가설을 세우고, 사용자 반응으로 검증한 뒤 다음 방향을 정하는 일을 좋아합니다. 기능 명세보다 "무엇을, 왜 만들어야 하는가"와 "어떻게 검증하고 키울 것인가"에 더 관심이 많습니다.
 
-전공 덕분에 개발 흐름을 이해하고 엔지니어와 같은 언어로 이야기할 수 있고, 필요하면 AI 코딩 에이전트로 MVP를 직접 만들어 시장 반응을 확인합니다. 지금은 온라인 셀러용 SaaS **SellerGuard**를 기획부터 개발까지 혼자 만들어 오픈 베타로 운영하고 있고, 코딩 강사로 일하며 만든 교재 6종을 크몽에서 팔면서 학원 교재 제작 대행을 시작했습니다.
+전공 덕분에 개발 흐름을 이해하고 엔지니어와 같은 언어로 이야기할 수 있고, 필요하면 AI 코딩 에이전트로 MVP부터 복합 시스템까지 직접 만들어 검증합니다. 지금은 온라인 셀러용 SaaS **SellerGuard**를 기획·개발해 오픈 베타로 운영하고 있고, **Privacy-Preserving Hybrid LLM Gateway**(로컬 퍼스트 장기 기억 · 멀티 에이전트 런타임)를 직접 설계·구축해 매일 실사용하며 AI 제품의 기억·프라이버시·제어 문제를 검증하고 있습니다. 코딩 강사로 일하며 만든 교재 6종을 크몽에서 팔면서 학원 교재 제작 대행도 함께 진행하고 있습니다.
 
 <table align="center">
 <tr>
@@ -53,6 +53,7 @@
 | Year | Project | Role | Key Result |
 | :---: | --- | :---: | --- |
 | **2026~** | SellerGuard | 1인 기획·개발 | 온라인 셀러용 정산·순이익 SaaS **오픈 베타 운영 중** · 가격 모니터링에서 피벗 |
+| **2026.10~** | Privacy-Preserving Hybrid LLM Gateway | 1인 설계·구축 | 로컬 퍼스트 하이브리드 AI 게이트웨이·에이전트 런타임 **로컬 실운영 중** · 결정론적 기억 · 8,900+ 테스트 |
 | **2026.10~** | 코딩 교재 6종 · 학원 교재 제작 대행 | 기획·제작·영업 | 6종 **크몽 판매 중** · 학원 피드백으로 제작 대행 피벗 · [웹 샘플](https://study-202611.netlify.app) 공개 |
 | **2026.09~** | GDGoC | Member | Google Developer Groups on Campus 활동 시작 |
 | **2026.08** | Change Maker TR2 | 팀원 | SDGs 디자인씽킹 2박 3일 팀 프로젝트 **대상** · 수산물 직거래 아이디어 |
@@ -112,6 +113,48 @@ flowchart LR
 - 다음 계획: 쿠팡 주문·정산 자동 불러오기, 유료 전환 후 전환율·이탈률 공개
 
 <!-- TODO 유료 전환 후: 가입자 수, 유료 고객 수, 전환율, 월 이탈률을 여기에 추가 -->
+
+<br>
+
+<div align="center">
+
+## 🧠 Flagship · Privacy-Preserving Hybrid LLM Gateway
+
+<img src="https://img.shields.io/badge/🟢_Running_Locally-0096C7?style=for-the-badge" /> <img src="https://img.shields.io/badge/Solo_Architecture_·_PM_·_Build-090979?style=for-the-badge" /> <img src="https://img.shields.io/badge/🔒_Private_Repo-020024?style=for-the-badge" />
+
+**프라이버시 경계와 결정론적 장기 기억을 갖춘 로컬 퍼스트 하이브리드 LLM 게이트웨이 · 멀티 에이전트 런타임**
+
+</div>
+
+**문제** · 상용 클라우드 AI를 매일 쓰다 보면 세 가지 구조적 한계에 부딪힙니다. ① 모델이나 서비스를 바꾸면 쌓아 둔 맥락과 기억이 끊기고, ② 민감한 개인정보·로컬 문서를 외부 API에 보내야 하는 프라이버시 딜레마가 생기며, ③ 에이전트에게 실제 실행 권한을 줄 때 비결정적 오작동을 통제할 안전 장치가 부족합니다.
+
+**설계 원칙과 포지셔닝** · 단일 Windows PC(RTX 4070 12GB · RAM 48GB) 위에서 **모델에 종속되지 않는 장기 기억·안전 제어·멀티 에이전트 실행**을 한 시스템으로 통합했습니다. 모델은 언제든 갈아 끼우는 13개 슬롯으로 추상화하고, 기억·권한·검증·배포 게이트는 전부 결정론적 코드와 OS 경계로 통제합니다.
+
+**시스템 흐름**
+
+```mermaid
+flowchart LR
+  U["PWA · PC 창 · Android<br/>(Tailscale + 패스키)"] --> O["오케스트레이터<br/>(게이트키퍼 · 회상 · 자원 조율)"]
+  O --> M["결정론적 기억 엔진<br/>(암호화 이벤트 로그 · KURE-v2 · PPR)"]
+  O --> L["로컬 추론<br/>(llama.cpp 26B MoE · 2슬롯)"]
+  O --> G["로컬 가명화 · 단일 관문<br/>(local_only 차단 · PII 최소화)"]
+  G --> C["상태 없는 플래너 + 지휘 코드<br/>(계획 검사 · 예산 · 위험 등급 원장)"]
+  C --> W["OS · 컨테이너 격리 실행기<br/>(CLI · Docker · 데스크톱 제어)"]
+```
+
+**핵심 제품 · 설계 의사결정**
+
+- **벤더 종속 없는 결정론적 장기 기억** · 모든 대화·추출·수동 수정을 불변 암호화 이벤트 로그(AES-256-GCM + DPAPI + 해시 체인)에 적고, LLM 호출 없는 결정론적 리플레이(`9,300+` 이벤트 다이제스트 검증)로 파생 DB와 색인을 재현합니다. 검색은 한국어 형태소(Kiwi) + Trigram + KURE-v2(128차원 MaxSim) + RRF + 그래프 확산(PPR) + 시간 망각 순위를 결합했습니다
+- **Privacy-by-Construction 하이브리드 추론** · 데이터를 `general` / `sensitive` / `local_only` 3등급(Fail-Closed)으로 나누어 `local_only`·자격 증명은 로컬 모델만 처리합니다. 외부 모델이 필요한 작업은 단일 아웃바운드 관문과 로컬 가명화·최소화 프록시를 거쳐 보내며, 실측 기준 브리프당 식별 정보 노출을 **3.5 → 0.17**로 줄였습니다(작업 성공률 유지)
+- **결정론적 지휘자와 Human-in-the-Loop 권한 제어** · LLM에게 무제한 자율성을 주지 않고 상태 없는 플래너(Planner)와 결정론적 지휘 코드(Conductor: 작업 그래프 검사, 쓰기 범위 diff 검사, 예산 상한, HMAC 위험 등급 원장)를 분리했습니다. 되돌릴 수 없는 실행은 패스키 + 홀드/코드 결재를 거치고, 에이전트 실행·검증은 별도 비특권 Windows 계정(실행용 · 네트워크 차단 검증용 분리), 허용 목록 프록시, 네트워크 없는 Docker 컨테이너, Windows Job Object 샌드박스로 격리했습니다
+- **정량 평가와 자동 회귀 게이트** · 모든 배포는 3회 자동 행동·일관성 회귀 게이트를 통과해야 유지되며, 기준선 미달·오류 시 이전 커밋과 설정까지 자동 롤백됩니다(불변 평가 사본 + 핵심 보호 목록 적용). 합성 사용자 비교 실험(24개 과제 중 관문 통과 17개 채점)에서 일반 단일 프론티어 모델 대비 반복 설명 횟수 **94 → 25 감소**, 채점 평균 **3.78 vs 3.06(12승 1무 4패)**을 확인했습니다
+- **실측 기반 하드웨어 트레이드오프** · 744B 초거대 MoE 오프로딩을 단일 PC에서 직접 벤치마크한 뒤(0.122 tok/s, RAM 적중률 1~7% 병목 확인) 과감히 폐기하고, 상주 가능한 26B/35B급 MoE + 추측 디코딩(`ngram-mod`)으로 선회했습니다. 백그라운드 부하로 서비스가 지연된 사고를 분석해 대화 우선 스케줄링과 Watchdog 자동 복구를 도입했습니다
+- **AI 코딩 에이전트 대규모 협업의 품질 통제** · 1인 아키텍트·PM으로 AI 코딩 에이전트를 지휘하되, Fail-first 테스트 + Mutation 검증(핵심 조건을 의도적으로 깨서 테스트 실패 확인), **8,900+ 자동화 테스트**, 25개 영역 교차 코드 감사(확정 결함 264건 식별 후 중요 항목 우선 수정)로 코드 신뢰성을 통제합니다
+
+**현재 상태와 다음 단계**
+
+- 7개 로컬 서비스(Supervisor + Watchdog)와 React/TS PWA · WebView2 PC 창 · Android 앱으로 매일 실사용 중 *(개인 데이터·보안 경계로 저장소는 비공개 운영)*
+- 다음 계획: 25개 영역 보안·품질 감사 후속 하드닝 마무리, 로컬 대화·코딩 모델 슬롯 업그레이드 및 추측 디코딩(MTP) 벤치마크
 
 <br>
 
@@ -354,10 +397,10 @@ flowchart LR
 
 | 영역 | 도구 |
 | --- | --- |
-| **주로 쓰는 것** | <img src="https://img.shields.io/badge/Python-0096C7?style=flat-square&logo=python&logoColor=white" /> <img src="https://img.shields.io/badge/React-0096C7?style=flat-square&logo=react&logoColor=white" /> |
+| **주로 쓰는 것** | <img src="https://img.shields.io/badge/Python-0096C7?style=flat-square&logo=python&logoColor=white" /> <img src="https://img.shields.io/badge/TypeScript-0096C7?style=flat-square&logo=typescript&logoColor=white" /> <img src="https://img.shields.io/badge/React-0096C7?style=flat-square&logo=react&logoColor=white" /> <img src="https://img.shields.io/badge/FastAPI-0096C7?style=flat-square&logo=fastapi&logoColor=white" /> <img src="https://img.shields.io/badge/SQLite-0096C7?style=flat-square&logo=sqlite&logoColor=white" /> |
 | **가르치고 교재로 만든 것** | <img src="https://img.shields.io/badge/Java-090979?style=flat-square&logo=openjdk&logoColor=white" /> <img src="https://img.shields.io/badge/HTML·CSS·JS-090979?style=flat-square&logo=html5&logoColor=white" /> <img src="https://img.shields.io/badge/Python-090979?style=flat-square&logo=python&logoColor=white" /> <img src="https://img.shields.io/badge/C-090979?style=flat-square&logo=c&logoColor=white" /> <img src="https://img.shields.io/badge/C++-090979?style=flat-square&logo=cplusplus&logoColor=white" /> <img src="https://img.shields.io/badge/C%23-090979?style=flat-square&logo=dotnet&logoColor=white" /> |
 | **서버 · 인프라** | <img src="https://img.shields.io/badge/Ubuntu_(Vultr)-020024?style=flat-square&logo=ubuntu&logoColor=white" /> <img src="https://img.shields.io/badge/Docker-020024?style=flat-square&logo=docker&logoColor=white" /> <img src="https://img.shields.io/badge/Tailscale-020024?style=flat-square&logo=tailscale&logoColor=white" /> |
-| **AI 개발 도구** | <img src="https://img.shields.io/badge/Claude_Code-020024?style=flat-square&logo=claude&logoColor=white" /> <img src="https://img.shields.io/badge/Antigravity-020024?style=flat-square&logo=google&logoColor=white" /> <img src="https://img.shields.io/badge/Gemini_API-020024?style=flat-square&logo=googlegemini&logoColor=white" /> <img src="assets/hermes-agent-badge.svg" height="20" alt="Hermes Agent" /> |
+| **AI 개발 · 추론** | <img src="https://img.shields.io/badge/Claude_Code-020024?style=flat-square&logo=claude&logoColor=white" /> <img src="https://img.shields.io/badge/Antigravity-020024?style=flat-square&logo=google&logoColor=white" /> <img src="https://img.shields.io/badge/Gemini_API-020024?style=flat-square&logo=googlegemini&logoColor=white" /> <img src="https://img.shields.io/badge/llama.cpp-020024?style=flat-square" /> <img src="assets/hermes-agent-badge.svg" height="20" alt="Hermes Agent" /> |
 | **자동화** | <img src="https://img.shields.io/badge/n8n-0096C7?style=flat-square&logo=n8n&logoColor=white" /> |
 | **기록 · 정리** | <img src="https://img.shields.io/badge/Notion-0096C7?style=flat-square&logo=notion&logoColor=white" /> <img src="https://img.shields.io/badge/Google_Sheets-0096C7?style=flat-square&logo=googlesheets&logoColor=white" /> |
 
@@ -367,7 +410,7 @@ flowchart LR
 
 ## 📖 Current Focus
 
-SellerGuard 베타 운영과 유료 전환 · 학원 교재 제작 대행 첫 고객 만들기 · GDGoC에서 개발자와 함께 공부하기
+SellerGuard 베타 운영과 유료 전환 · 하이브리드 LLM 게이트웨이 모델 슬롯 고도화 및 하드닝 · 학원 교재 제작 대행 첫 고객 만들기 · GDGoC에서 개발자와 함께 공부하기
 
 </div>
 
