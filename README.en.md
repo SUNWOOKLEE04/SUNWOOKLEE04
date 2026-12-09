@@ -134,8 +134,8 @@ flowchart LR
   O --> M["Deterministic Memory Engine<br/>(Encrypted Event Log · KURE-v2 · PPR)"]
   O --> L["Local Inference<br/>(llama.cpp 26B MoE · 2 Slots)"]
   O --> G["Local Minimizer & Outbound Gate<br/>(Block local_only · Pseudonymize PII)"]
-  G --> C["Stateless Planner + Conductor<br/>(Graph Check · Budget · Risk Ledger)"]
-  C --> W["OS & Container Isolated Workers<br/>(CLI · Docker · Desktop Runtime)"]
+  G --> P["External LLM · Stateless Planner<br/>(Pseudonymized Brief Only)"]
+  P --> C["Local Conductor & Isolated Workers<br/>(Graph/Budget Check · Ledger · OS/Docker Sandbox)"]
 ```
 
 **Key Product & System Decisions**
@@ -150,7 +150,7 @@ flowchart LR
 **Status & Next**
 
 - Running daily on local hardware across 7 supervised services with a React/TS PWA, a .NET WebView2 desktop shell, and an Android app *(private repository due to personal data and security boundaries)*
-- Next: finish post-audit security and reliability hardening, upgrade local chat and coding model slots, and benchmark MTP speculative decoding
+- Next: finish post-audit security and reliability hardening, upgrade local chat and coding model slots, and benchmark MTP (Multi-Token Prediction) on the next model
 
 <br>
 
