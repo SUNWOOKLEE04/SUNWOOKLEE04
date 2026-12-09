@@ -29,7 +29,7 @@
 
 I enjoy defining problems, forming hypotheses, validating them through real user behavior, and deciding what comes next. I care less about writing feature specs and more about "what should we build, and why" and "how do we validate and grow it."
 
-My CS background lets me speak the same language as engineers, and when it helps, I build anything from quick MVPs to complex systems myself with AI coding agents to validate ideas firsthand. Right now I'm running **SellerGuard**, a SaaS for online sellers that I planned and built on my own, as an open beta, while designing and operating a **Privacy-Preserving Hybrid LLM Gateway** (local-first long-term memory and multi-agent runtime) to test memory continuity, privacy boundaries, and agent safety in daily use. I also sell six coding textbooks I wrote on Kmong and run a textbook production service for academies.
+My CS background lets me speak the same language as engineers, and when it helps, I build MVPs myself with AI coding agents to validate ideas firsthand. Right now I'm running **SellerGuard**, a SaaS for online sellers that I planned and built on my own, as an open beta, while designing and running a local-first personal AI system for daily use. I also sell six coding textbooks I wrote on Kmong and started a textbook production service for academies.
 
 <table align="center">
 <tr>
@@ -51,7 +51,7 @@ My CS background lets me speak the same language as engineers, and when it helps
 | Year | Project | Role | Key Result |
 | :---: | --- | :---: | --- |
 | **2026~** | SellerGuard | Solo planning & dev | Settlement & net-profit SaaS for online sellers, **open beta live** · pivoted from price monitoring |
-| **2026.10~** | Privacy-Preserving Hybrid LLM Gateway | Solo architecture & build | Local-first hybrid LLM gateway & agent runtime, **running locally** · event-sourced memory · 8,900+ tests |
+| **2026.10~** | Hybrid LLM Gateway | Solo architecture & build | Local personal AI system **running daily** · 25 vs 94 repeat explanations in synthetic eval · 9,300+ event replay |
 | **2026.10~** | Coding Textbooks · Academy Textbook Production | Planning, build & sales | Six textbooks **on sale on Kmong** · pivoted to a production service after academy feedback · [web sample](https://study-202611.netlify.app) live |
 | **2026.09~** | GDGoC | Member | Joined Google Developer Groups on Campus |
 | **2026.08** | Change Maker TR2 | Team member | **Grand Prize** in a 3-day SDG design-thinking team project · direct seafood trade idea |
@@ -114,19 +114,32 @@ flowchart LR
 
 <div align="center">
 
-## 🧠 Flagship · Privacy-Preserving Hybrid LLM Gateway
+## 🧠 Personal Project · Hybrid LLM Gateway
 
 <img src="https://img.shields.io/badge/🟢_Running_Locally-0096C7?style=for-the-badge" /> <img src="https://img.shields.io/badge/Solo_Architecture_·_PM_·_Build-090979?style=for-the-badge" /> <img src="https://img.shields.io/badge/🔒_Private_Repo-020024?style=for-the-badge" />
 
-**A local-first hybrid LLM gateway and multi-agent runtime with privacy-by-construction and deterministic long-term memory**
+**A local-first personal AI system built for my own daily use** · Since 2026.10
 
 </div>
 
-**Problem** · Using cloud AI products every day exposes three structural limits: ① switching models or vendors breaks accumulated context and memory, ② sending sensitive personal data or local files to external APIs creates an unavoidable privacy trade-off, and ③ giving autonomous agents real execution power without deterministic guardrails introduces unacceptable failure risk.
+**Why I built it** · Using cloud AI every day left me with three frustrations: switching models breaks memory, personal data has to leave my machine, and giving agents execution power is hard to control safely. I am the first user.
 
-**Design Principles & Positioning** · Built on a single Windows PC (RTX 4070 12GB · 48GB RAM) to combine **model-agnostic long-term memory, strict privacy boundaries, and isolated multi-agent execution** in one runtime. Models sit behind 13 swappable slots, while memory projections, permissions, verification, and deploy gates are enforced purely by deterministic code and OS boundaries.
+**Three key decisions**
 
-**System Flow**
+- **Keep memory outside the model** · Every turn goes into an encrypted event log, and memory state is rebuilt deterministically from that log alone (`9,300+` events verified on replay). Models sit behind 13 swappable slots.
+- **Keep one exit door** · Data is classified into three tiers (`general` / `sensitive` / `local_only`), failing closed to the stricter tier when uncertain. External models receive only pseudonymized summaries, cutting identifying entities per brief from **3.5 → 0.17** in synthetic evaluation (with task success preserved).
+- **Change by measurement, not feel** · Every deploy runs a 3-pass automated regression evaluation and rolls back both code and config automatically if scores drop or an eval fails.
+
+**Validation** · Benchmarked against a memoryless single frontier model across 24 synthetic tasks. The first run ended **5W · 1D · 6L** (12 scored). After tracing and fixing a routing gap where coding tasks bypassed the work path, the re-run reached **12W · 1D · 4L** (17 scored, rubric avg 3.78 vs 3.06), with users repeating context **25 times vs 94**. The sample is small and LLM-graded, so I read it as a directional signal only.
+
+**What I cut** · Benchmarked 744B MoE NVMe offloading on a single PC (RTX 4070 12GB · 48GB RAM) and measured **0.122 tok/s** (1–7% RAM expert hit rate). Dropped it and moved to resident 26B/35B MoE models instead.
+
+**Takeaway** · Trust in an AI product comes less from raw model power than from memory continuity, clear data boundaries, and reversibility. The same structure validated on personal data can be explored for environments handling internal confidential data.
+
+<details>
+<summary>Technical Details (Architecture · Isolation · Quality Control)</summary>
+
+<br>
 
 ```mermaid
 flowchart LR
@@ -138,19 +151,12 @@ flowchart LR
   P --> C["Local Conductor & Isolated Workers<br/>(Graph/Budget Check · Ledger · OS/Docker Sandbox)"]
 ```
 
-**Key Product & System Decisions**
+- **Memory & retrieval engine** · Immutable encrypted event log (AES-256-GCM + DPAPI + hash chain) with LLM-free deterministic replay. Hybrid retrieval combines Korean morphological analysis (Kiwi), trigrams, KURE-v2 late-interaction (128d MaxSim), RRF, graph diffusion (PPR), and time-decay ranking
+- **Isolation & permission control** · Separates a stateless planner from a deterministic conductor (task graph validation, write-scope diff checks, budget caps, HMAC-signed risk ledger). Irreversible actions require passkey + hold/code approval; agent execution and verification run in separate unprivileged Windows accounts (isolated execution and network-disabled verification), an allowlist proxy, network-disabled Docker containers, and Windows Job Object sandboxes
+- **Local runtime & inference** · 7 supervised local services (Supervisor + Watchdog), chat-priority scheduling, `llama.cpp` 26B MoE with 2-slot isolation and speculative decoding (`ngram-mod`), used daily across a React/TS PWA, a .NET WebView2 desktop shell, and an Android app *(private repository due to personal data and security boundaries)*
+- **Quality control** · Led architecture and priorities solo while directing AI coding agents under fail-first TDD + mutation verification (breaking guarded lines to confirm test failures), an immutable evaluation copy + protected-files list, **8,900+ automated tests**, and a 25-domain cross-verified audit
 
-- **Model-agnostic deterministic memory** · Appends every turn, extraction, and manual edit to an immutable encrypted event log (AES-256-GCM + DPAPI + hash chain) and rebuilds derived tables and indices via LLM-free deterministic replay (`9,300+` events verified to identical digests). Combines Korean morphological search (Kiwi), trigrams, KURE-v2 late-interaction (128d MaxSim), RRF, graph diffusion (PPR), and time-decay ranking
-- **Privacy-by-construction hybrid inference** · Classifies records into three sensitivity tiers (`general` / `sensitive` / `local_only`, fail-closed) so `local_only` and credential turns stay strictly on local models. External tasks pass through a single outbound gate and a local pseudonymization/minimization proxy, cutting identifying entities per outbound brief from **3.5 → 0.17** without hurting task success
-- **Deterministic conductor & human-in-the-loop control** · Separates a stateless planning model from a deterministic conductor that validates task graphs, enforces write-scope diffs, caps budgets, and records HMAC-signed risk tiers. Irreversible actions require passkey + hold/code approval; agent execution and test verification run in separate unprivileged Windows accounts (isolated execution and network-disabled verification), an allowlist proxy, network-disabled Docker containers, and Windows Job Object sandboxes
-- **Quantitative evals & automated regression gates** · Every deploy runs a 3-pass automated behavior/consistency regression gate and rolls back both code and staged config on regressions or eval errors (backed by an immutable evaluation copy and a protected-files list). In a synthetic benchmark against a vanilla frontier model (17 scored tasks out of 24 after gate holds), repeat explanations dropped **94 → 25**, with an average rubric score of **3.78 vs 3.06 (12W · 1D · 4L)**
-- **Measurement-driven hardware trade-offs** · Benchmarked 744B MoE NVMe offloading on this PC (0.122 tok/s, 1–7% RAM expert hit rate), documented the memory bottleneck, and dropped it in favor of resident 26B/35B MoE models with speculative decoding (`ngram-mod`). After diagnosing a background-load outage, added chat-priority scheduling and an external Watchdog for automated recovery
-- **Quality control when building with AI coding agents** · Led architecture, boundaries, and priorities solo while directing AI coding agents under fail-first TDD + mutation verification (breaking guarded lines to confirm test failures), **8,900+ automated tests**, and a 25-domain cross-verified audit (264 confirmed findings triaged and hardened in priority order)
-
-**Status & Next**
-
-- Running daily on local hardware across 7 supervised services with a React/TS PWA, a .NET WebView2 desktop shell, and an Android app *(private repository due to personal data and security boundaries)*
-- Next: finish post-audit security and reliability hardening, upgrade local chat and coding model slots, and benchmark MTP (Multi-Token Prediction) on the next model
+</details>
 
 <br>
 
@@ -404,7 +410,7 @@ The planning club behind the Planfit case study above; active since 2025.
 
 ## 📖 Current Focus
 
-Running the SellerGuard beta toward paid launch · Upgrading model slots and hardening the hybrid LLM gateway · Landing the first academy for textbook production · Studying with developers at GDGoC
+Running the SellerGuard beta toward paid launch · Landing the first academy for textbook production · Upgrading model slots on my personal AI system · Studying with developers at GDGoC
 
 </div>
 
