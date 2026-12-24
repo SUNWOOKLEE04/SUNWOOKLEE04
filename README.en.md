@@ -183,12 +183,15 @@ flowchart LR
 **How they're made** · I set up a rules document and automatic checks first, and AI coding agents write the textbooks inside them (harness engineering). Problems from the first two books, Java and HTML, became the rules; from Python on, only the language-specific parts change.
 
 ```mermaid
+%%{init: {"flowchart": {"wrappingWidth": 320}}}%%
 flowchart LR
   A["Rules document<br/>writing order<br/>definition of done<br/>past problems and fixes"] --> B["AI coding agent<br/>writes one chapter"]
   B --> C["Run the code and<br/>fill in the real output"]
   C --> D["Automatic checks"]
   D -- "errors: fix and recheck" --> B
   D -- "zero errors" --> E["Next chapter"]
+  E ~~~ Z[" "]
+  style Z fill:transparent,stroke:transparent
 ```
 
 - Outputs come only from actually compiling and running the code; slide overflow and exposed answers are checked automatically too
