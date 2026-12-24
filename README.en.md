@@ -175,11 +175,25 @@ flowchart LR
 
 **Problem I ran into** · As a coding instructor, I saw that preparing a subject for the first time, or one outside your major, takes a lot of time, and class quality varies from instructor to instructor.
 
-**What I built** · Six web textbooks an instructor can put on screen and teach from right away (Java for AP CSA, HTML/CSS/JS, Python, C, C++, C#), on sale on Kmong since October 2026. Made with AI coding agents; every example is run to check it
+**What I built** · Six web textbooks an instructor can put on screen and teach from right away (Java for AP CSA, HTML/CSS/JS, Python, C, C++, C#), on sale on Kmong since October 2026
 - Teacher notes, a lesson-by-lesson schedule, student and answer-key worksheets
 - Presentation mode that turns each chapter into 16:9 slides automatically; outputs and answers appear one at a time with →, long answers get their own slide
-- Scripts that compile and run every example, plus automatic checks for slide overflow and exposed answers
 - Java: reflects the 2025-26 AP CSA redesign, with an AP-style problem set (14 multiple choice, 4 FRQ, every answer verified by running the code)
+
+**How they're made** · I set up a rules document and automatic checks first, and AI coding agents write the textbooks inside them (harness engineering). Problems from the first two books, Java and HTML, became the rules; from Python on, only the language-specific parts change.
+
+```mermaid
+flowchart LR
+  A["Rules document<br/>writing order<br/>definition of done<br/>past problems and fixes"] --> B["AI coding agent<br/>writes one chapter"]
+  B --> C["Run the code and<br/>fill in the real output"]
+  C --> D["Automatic checks"]
+  D -- "errors: fix and recheck" --> B
+  D -- "zero errors" --> E["Next chapter"]
+```
+
+- Outputs come only from actually compiling and running the code; slide overflow and exposed answers are checked automatically too
+- 34 problems met along the way, each with its fix, are written into the rules (e.g. worksheet blanks gave away the answer length → every blank is now the same length)
+- Used the same setup to make a 17-chapter AI agent lab textbook in one day (for my own study, not for sale)
 
 **Pivot (2026.11)** · When I pitched academies directly, some wanted textbooks built from their own materials rather than finished ones, and an AP instructor told me the hardest part for academies is writing exam-style problems. I made a **textbook production service** (turning an academy's curriculum and materials into a web textbook) the main offer, kept the six textbooks as examples and Kmong products, and added the AP-style problem set to the sample after that feedback.
 
