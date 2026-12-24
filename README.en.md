@@ -51,7 +51,7 @@ My CS background lets me speak the same language as engineers, and when it helps
 | Year | Project | Role | Key Result |
 | :---: | --- | :---: | --- |
 | **2026~** | SellerGuard | Solo planning & dev | Settlement & net-profit SaaS for online sellers, **open beta live** · pivoted from price monitoring |
-| **2026.10~** | Hybrid LLM Gateway | Solo architecture & build | Local personal AI system **running daily** · 25 vs 94 repeat explanations against a memoryless model (synthetic) · 9,300+ event replay |
+| **2026.10~** | Hybrid LLM Gateway | Solo architecture & build | Local personal AI system **running daily** · 25 vs 94 repeat explanations against a memoryless model (synthetic) · 12,000+ event replay |
 | **2026.10~** | Coding Textbooks · Academy Textbook Production | Planning, build & sales | Six textbooks **on sale on Kmong** · pivoted to a production service after academy feedback · [web sample](https://study-202611.netlify.app) live |
 | **2026.09~** | GDGoC | Member | Joined Google Developer Groups on Campus |
 | **2026.08** | Change Maker TR2 | Team member | **Grand Prize** in a 3-day SDG design-thinking team project · direct seafood trade idea |
@@ -126,9 +126,9 @@ flowchart LR
 
 **Three key decisions**
 
-- **Keep memory outside the model** · Every turn goes into an encrypted event log, and memory state is rebuilt deterministically from that log alone (`9,300+` events verified on replay). Models sit behind 13 swappable slots.
+- **Keep memory outside the model** · Every turn goes into an encrypted event log, and memory state is rebuilt deterministically from that log alone (`12,000+` events verified on replay). Models sit behind 13 swappable slots.
 - **Keep one exit door** · Data is classified into three tiers (`general` / `sensitive` / `local_only`), failing closed to the stricter tier when uncertain. External models receive only pseudonymized summaries, cutting identifying entities per brief from **3.5 → 0.17** in synthetic evaluation (with task success preserved).
-- **Change by measurement, not feel** · Every deploy runs a 3-pass automated regression evaluation and rolls back both code and config automatically if scores drop or an eval fails.
+- **Change by measurement, not feel** · Every deploy runs a 3-pass automated regression evaluation and rolls back both code and config automatically if scores drop or an eval fails. A version that never comes up at all is rolled back by the watchdog too.
 
 **Validation** · Benchmarked against a memoryless single frontier model across 24 synthetic tasks. The first run ended **5W · 1D · 6L** (12 scored). After tracing and fixing a routing gap where coding tasks bypassed the work path, the re-run reached **12W · 1D · 4L** (17 scored, rubric avg 3.78 vs 3.06), with users repeating context **25 times vs 94 for the baseline**. The sample is small and LLM-graded, so I read it as a directional signal only.
 
@@ -154,7 +154,7 @@ flowchart LR
 - **Memory & retrieval engine** · Immutable encrypted event log (AES-256-GCM + DPAPI + hash chain) with LLM-free deterministic replay. Hybrid retrieval combines Korean morphological analysis (Kiwi), trigrams, KURE-v2 late-interaction (128d MaxSim), RRF, graph diffusion (PPR), and time-decay ranking
 - **Isolation & permission control** · Separates a stateless planner from a deterministic conductor (task graph validation, write-scope diff checks, budget caps, HMAC-signed risk ledger). Irreversible actions require passkey + hold/code approval; agent execution and verification run in separate unprivileged Windows accounts (isolated execution and network-disabled verification), an allowlist proxy, network-disabled Docker containers, and Windows Job Object sandboxes
 - **Local runtime & inference** · 7 supervised local services (Supervisor + Watchdog), chat-priority scheduling, `llama.cpp` 26B MoE with 2-slot isolation and speculative decoding (`ngram-mod`), used daily across a React/TS PWA, a .NET WebView2 desktop shell, and an Android app *(private repository due to personal data and security boundaries)*
-- **Quality control** · Led architecture and priorities solo while directing AI coding agents under fail-first TDD + mutation verification (breaking guarded lines to confirm test failures), an immutable evaluation copy + protected-files list, **8,900+ automated tests**, and a 25-domain cross-verified audit
+- **Quality control** · Led architecture and priorities solo while directing AI coding agents under fail-first TDD + mutation verification (breaking guarded lines to confirm test failures), an immutable evaluation copy + protected-files list, **11,500+ automated tests**, a 25-domain cross-verified audit, and four independent read-only code reviews (65 findings, reproduced with a failing test before its fix; in progress)
 
 </details>
 
